@@ -9,3 +9,6 @@ out/
 .vercel
 apps/web/node_modules/
 apps/server/node_modules/
+
+*.tsbuildinfo
+vite.config.d.ts

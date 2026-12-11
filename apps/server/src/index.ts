@@ -3,10 +3,20 @@ import http from 'http';
 import { Server, Socket } from 'socket.io';
 import cors from 'cors';
 import levenshtein from 'fast-levenshtein';
+import path from 'path';
+import fs from 'fs';
 import { getRandomWord, WordCategory } from './data/words';
 
 const app = express();
 app.use(cors());
+
+// In production the built web client is served by this same process,
+// so the site and its socket share one origin.
+const WEB_DIST = process.env.WEB_DIST || path.resolve(__dirname, '../../web/dist');
+if (fs.existsSync(path.join(WEB_DIST, 'index.html'))) {
+    app.use(express.static(WEB_DIST));
+    app.get('*', (_req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')));
+}
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -374,7 +384,7 @@ io.on('connection', (socket: Socket) => {
 });
 
 const PORT = Number(process.env.PORT) || 3001;
-const HOST = '0.0.0.0';
+const HOST = process.env.HOST || '0.0.0.0';
 
 server.listen(PORT, HOST, () => {
     console.log(`Server listening at http://${HOST}:${PORT}`);

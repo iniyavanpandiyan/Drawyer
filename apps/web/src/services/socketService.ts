@@ -5,7 +5,10 @@ import { WordCategory } from '../types/game.types';
 // For LAN play, we connect to the host's IP
 // In Vite dev, `window.location.hostname` gets the local area IP if accessed from LAN
 // The server runs on port 3001
-const SOCKET_URL = `http://${window.location.hostname}:3001`;
+// A production build is served by the game server itself, so it uses its own origin
+const SOCKET_URL = import.meta.env.DEV
+    ? `http://${window.location.hostname}:3001`
+    : window.location.origin;
 
 class SocketService {
     private socket: Socket | null = null;
